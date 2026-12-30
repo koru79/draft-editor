@@ -1,0 +1,12 @@
+<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><title>محرّر النصوص</title><body style="background:#fffdf6;color:#002984;text-align:center;font:22px Arial;padding:10vh">جارٍ فتح الملف…<script>
+(async()=>{try{
+const [token,edit]=location.hash.slice(1).split('.');if(!/^[a-zA-Z0-9_-]{43}$/.test(token))throw Error();
+const decode=s=>Uint8Array.from(atob(s.replaceAll('-','+').replaceAll('_','/')),c=>c.charCodeAt(0));
+const key=await crypto.subtle.importKey('raw',decode(token),'AES-GCM',false,['decrypt','encrypt']);
+async function openData(bytes,aad){return new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes.slice(0,12),additionalData:new TextEncoder().encode(aad)},key,bytes.slice(12)))}
+const html=await openData(new Uint8Array(await (await fetch('data.bin')).arrayBuffer()),'doc');
+window.initialDraft=edit?JSON.parse(await openData(decode(edit),'edit')):{};
+window.makeLink=async data=>{const iv=crypto.getRandomValues(new Uint8Array(12)),bytes=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:new TextEncoder().encode('edit')},key,new TextEncoder().encode(JSON.stringify(data))));return location.origin+location.pathname+'#'+token+'.'+btoa(Array.from([...iv,...bytes],v=>String.fromCharCode(v)).join('')).replaceAll('+','-').replaceAll('/','_').replaceAll('=','')};
+document.open();document.write(html);document.close();
+}catch{document.body.textContent='تأكد من نسخ الرابط كاملًا لفتح الملف.'}})()
+</script></body></html>
